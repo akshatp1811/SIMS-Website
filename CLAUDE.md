@@ -22,6 +22,7 @@ Decisions:
 - No patient accounts. Enquiries are stored in the CMS; no email is sent.
 - Design: follow the approved layout. Keep its amount of content per page and its exact colours (the tokens at the top of `site/styles/site.css`); add no new ones. Bordered cards, pill buttons, icon tiles, two-tone headings.
 - Page sections can carry `sample: true` too: labelled during setup, hidden when live.
+- `npm run export:static` writes a static preview for GitHub Pages (`docs/DEPLOYMENT.md`). `offline` in the site context leaves out forms and search there.
 - Run `npm run build` before `npm start` or `npm test`; the server serves `dist/`.
 
 ## Repository

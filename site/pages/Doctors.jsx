@@ -4,11 +4,11 @@ import { DoctorEntry, Portrait, TreatmentIndex } from '../components/cards.jsx';
 import { FilterLinks, Icon, Lines, LoadMore, Rich, SampleTag, showCount } from '../components/ui.jsx';
 
 export function DoctorList() {
-  const { site, query, t } = useSite();
+  const { site, query, offline, t } = useSite();
   const department = site.departments.find(item => item.slug === query.department), words = String(query.q || '').toLowerCase().split(/\s+/).filter(Boolean);
   const matches = site.doctors.filter(doctor => (!department || doctor.departments.includes(department.id)) && words.every(word => [doctor.name, doctor.designation, doctor.languages, doctor.summary, ...doctor.expertise, ...pick(site.departments, doctor.departments).map(item => item.name)].join(' ').toLowerCase().includes(word)));
   const shown = matches.slice(0, showCount(query)), labels = Object.fromEntries(site.departments.map(item => [item.slug, item.name])), staffed = site.departments.filter(item => site.doctors.some(doctor => doctor.departments.includes(item.id)));
-  return <><div className="filter-bar"><FilterLinks values={staffed.map(item => item.slug)} labels={labels} current={department?.slug || ''} name="department" label={t('filterDepartment')} /><p className="result-count" role="status">{t('showing')} {shown.length} / {matches.length}</p><form role="search"><div className="search-box"><label className="sr-only" htmlFor="q">{t('doctorSearch')}</label><button aria-label={t('search')}><Icon name="search" /></button><input id="q" name="q" type="search" placeholder={t('doctorSearch')} defaultValue={query.q || ''} /></div></form></div>
+  return <><div className="filter-bar"><FilterLinks values={staffed.map(item => item.slug)} labels={labels} current={department?.slug || ''} name="department" label={t('filterDepartment')} /><p className="result-count" role="status">{t('showing')} {shown.length} / {matches.length}</p>{!offline && <form role="search"><div className="search-box"><label className="sr-only" htmlFor="q">{t('doctorSearch')}</label><button aria-label={t('search')}><Icon name="search" /></button><input id="q" name="q" type="search" placeholder={t('doctorSearch')} defaultValue={query.q || ''} /></div></form>}</div>
     {shown.length ? <div className="doctors">{shown.map(doctor => <DoctorEntry key={doctor.id} doctor={doctor} />)}</div> : <p className="empty">{t(site.doctors.length ? 'noResults' : 'noDoctors')}</p>}<LoadMore total={matches.length} shown={shown.length} params={{ ...(query.q ? { q: query.q } : {}), ...(department ? { department: department.slug } : {}) }} /></>;
 }
 

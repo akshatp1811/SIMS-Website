@@ -8,9 +8,10 @@ function Field({ name, label, error, children, wide }) {
 
 /** Contact and appointment form. It is an ordinary form post, so it works without JavaScript. */
 export function EnquiryForm({ kind }) {
-  const { site, path, query, form, sent, t } = useSite();
+  const { site, path, query, form, sent, offline, t } = useSite();
   const appointment = kind === 'appointment', values = form?.values || { department: byIdParam(site.departments, query.department), doctor: byIdParam(site.doctors, query.doctor) }, errors = form?.errors || {};
   const emergency = site.settings.emergencyPhone;
+  if (offline) return <div className="form-done" id="form"><h3>Online requests are not open yet.</h3><p>This form will be available when the full website launches.</p></div>;
   if (sent) return <div className="form-done" id="form" role="status"><h3>{t(appointment ? 'formSuccessAppointment' : 'formSuccessContact')}</h3></div>;
   const props = name => ({ id: `f-${name}`, name, defaultValue: values[name] || '', 'aria-invalid': errors[name] ? true : undefined, 'aria-describedby': errors[name] ? `e-${name}` : undefined });
   const options = items => <><option value="">{t('formAny')}</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</>;

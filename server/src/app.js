@@ -88,7 +88,7 @@ export async function createApp(options = {}) {
     const { module, assets } = await getRenderer();
     const preview = 'preview' in request.query && !!authenticate(db, request);
     const path = decodePath(request.url.split('?')[0]);
-    const page = module.render({ site: content.snapshot(preview), path, query: request.query, assets, publicUrl: config.publicUrl, ...extra });
+    const page = module.render({ site: content.snapshot(preview), path, query: request.query, assets, publicUrl: config.publicUrl, offline: !!config.offline, ...extra });
     if (page.status === 404 && !preview) { const target = content.redirectFor(path); if (target) return reply.redirect(target, 301); }
     reply.code(extra.status || page.status).type('text/html; charset=utf-8').header('Vary', 'Accept-Encoding');
     if (preview || extra.form || request.query.sent) reply.header('Cache-Control', 'no-store');

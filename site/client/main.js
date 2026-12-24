@@ -13,7 +13,7 @@ for (const menu of all('[data-mobile-nav]')) {
   menu.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { close(); menu.querySelector('summary').focus(); } });
   menu.addEventListener('focusout', event => { if (event.relatedTarget && !menu.contains(event.relatedTarget)) close(); });
 }
-matchMedia('(min-width: 1101px)').addEventListener('change', () => all('[data-mobile-nav]').forEach(menu => { menu.open = false; }));
+matchMedia('(min-width: 1201px)').addEventListener('change', () => all('[data-mobile-nav]').forEach(menu => { menu.open = false; }));
 
 // Search page suggestions.
 for (const form of all('[data-finder]')) {
@@ -45,7 +45,7 @@ for (const form of all('[data-finder]')) {
 
 // "Load more" reloads the list; stay where the visitor was reading.
 for (const link of all('[data-keep-scroll]')) link.addEventListener('click', () => sessionStorage.setItem('scroll', scrollY));
-if (sessionStorage.getItem('scroll') && new URLSearchParams(location.search).has('show')) scrollTo({ top: Number(sessionStorage.getItem('scroll')), behavior: 'instant' });
+if (sessionStorage.getItem('scroll') && /[?/_&]show[=-]/.test(location.href)) scrollTo({ top: Number(sessionStorage.getItem('scroll')), behavior: 'instant' });
 sessionStorage.removeItem('scroll');
 
 for (const form of all('[data-autosubmit]')) form.addEventListener('change', event => { if (event.target.matches('select')) form.requestSubmit(); });

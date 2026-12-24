@@ -105,3 +105,11 @@ To restore: stop the site, move the current `content.sqlite`, `content.sqlite-wa
 4. Send a test enquiry and confirm that it appears in the CMS inbox. Decide who checks it each day.
 5. Set **Site settings > Launch > Website status** to Live. Until then the site shows sample labels and asks search engines to stay away.
 6. Submit `https://www.example.com/sitemap.xml` in Google Search Console.
+
+## Static preview on GitHub Pages
+
+A temporary copy of the public pages, without the CMS, forms or search. It shows the content published on this computer; repeat these steps after changes.
+
+1. `npm run build && npm run export:static` writes `dist-static/`. Set `SITE_URL` first if the address is not `https://akshatp1811.github.io/SIMS-Website`.
+2. Push the contents of `dist-static/` to the `gh-pages` branch.
+3. On GitHub: Settings > Pages > Deploy from a branch > `gh-pages`, `/ (root)`. A private repository needs a paid GitHub plan for this.
