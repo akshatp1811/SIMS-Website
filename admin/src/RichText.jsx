@@ -1,0 +1,17 @@
+import { useEffect, useRef, useState } from 'react';
+import { cleanHtml } from '../../shared/html.js';
+import { safeUrl } from '../../shared/validate.js';
+
+/** Small formatting editor. Everything it produces passes through the same sanitiser the server uses. */
+export function RichText({ id, value, onChange, label, invalid }) {
+  const area = useRef(null), last = useRef(null), range = useRef(null); const [link, setLink] = useState(null);
+  useEffect(() => { if (value !== last.current && area.current) { area.current.innerHTML = value || ''; last.current = value; } }, [value]);
+  const report = () => { const html = cleanHtml(area.current.innerHTML); last.current = html; onChange(html); };
+  const run = (command, argument) => { area.current.focus(); document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand(command, false, argument); report(); };
+  const openLink = () => { const selection = getSelection(); if (!selection.rangeCount || !area.current.contains(selection.anchorNode)) return; range.current = selection.getRangeAt(0).cloneRange(); setLink(selection.anchorNode.parentElement.closest('a')?.getAttribute('href') || ''); };
+  const applyLink = () => { const selection = getSelection(); area.current.focus(); selection.removeAllRanges(); selection.addRange(range.current); if (!link) run('unlink'); else if (range.current.collapsed) run('insertHTML', cleanHtml(`<a href="${link.replace(/"/g, '')}">${link.replace(/[<&]/g, '')}</a>`)); else run('createLink', link); setLink(null); };
+  const tool = (text, name, action) => <button type="button" title={name} aria-label={name} onMouseDown={event => event.preventDefault()} onClick={action}>{text}</button>;
+  return <div className={`rich${invalid ? ' invalid' : ''}`}><div className="rich-tools" role="toolbar" aria-label={`Formatting for ${label}`}>{tool('Heading', 'Heading', () => run('formatBlock', 'h2'))}{tool('Subheading', 'Subheading', () => run('formatBlock', 'h3'))}{tool('Text', 'Normal text', () => run('formatBlock', 'p'))}{tool(<b>B</b>, 'Bold', () => run('bold'))}{tool(<i>I</i>, 'Italic', () => run('italic'))}{tool('• List', 'Bulleted list', () => run('insertUnorderedList'))}{tool('1. List', 'Numbered list', () => run('insertOrderedList'))}{tool('Link', 'Add or change a link', openLink)}</div>
+    {link !== null && <div className="link-row"><input autoFocus aria-label="Link address" placeholder="/contact or https://…" value={link} onChange={event => setLink(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (!link || safeUrl(link)) applyLink(); } if (event.key === 'Escape') { event.stopPropagation(); setLink(null); } }} /><button type="button" className="secondary" disabled={!!link && !safeUrl(link)} onClick={applyLink}>{link ? 'Add link' : 'Remove link'}</button><button type="button" className="plain-button" onClick={() => setLink(null)}>Cancel</button></div>}
+    <div id={id} ref={area} className="rich-area" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} onInput={report} onBlur={report} onPaste={event => { event.preventDefault(); const html = event.clipboardData.getData('text/html'), text = event.clipboardData.getData('text/plain'); if (html) document.execCommand('insertHTML', false, cleanHtml(html)); else document.execCommand('insertText', false, text); }} /></div>;
+}

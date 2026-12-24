@@ -1,0 +1,7 @@
+{$SITE_DOMAIN} {
+	redir https://www.{$SITE_DOMAIN}{uri} permanent
+}
+
+www.{$SITE_DOMAIN} {
+	reverse_proxy web:4000
+}
